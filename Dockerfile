@@ -32,7 +32,7 @@ ENV PYTHONUNBUFFERED=1 \
     DEPLOYMENT_MODE=docker \
     VPNGATE_DATA_DIR=/data \
     UI_HOST=0.0.0.0 \
-    UI_PORT=8787 \
+    UI_PORT=3000 \
     LOCAL_PROXY_HOST=127.0.0.1 \
     LOCAL_PROXY_PORT=7928
 
@@ -40,7 +40,7 @@ RUN mkdir -p /data \
     && python3 -m py_compile vpngate_manager.py vpn_utils.py proxy_server.py snapshot_utils.py auth_store.py panel_access.py
 
 VOLUME ["/data"]
-EXPOSE 8787/tcp 7928/tcp
+EXPOSE 3000/tcp 7928/tcp
 STOPSIGNAL SIGTERM
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \

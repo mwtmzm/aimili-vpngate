@@ -161,7 +161,7 @@ UI_TRUST_LOOPBACK_PROXY = os.environ.get("UI_TRUST_LOOPBACK_PROXY") == "1"
 POLICY_ROUTE_TABLE = env_int("VPNGATE_ROUTE_TABLE", 19709, 256, 2**31 - 1)
 POLICY_ROUTE_PRIORITY = env_int("VPNGATE_ROUTE_PRIORITY", 19709, 1, 32765)
 POLICY_ROUTE_PROTOCOL = "231"
-UI_PORT = env_int("UI_PORT", 8787, 1, 65535)
+UI_PORT = env_int("UI_PORT", 3000, 1, 65535)
 INVALID_BACKOFF_SECONDS = env_int("INVALID_BACKOFF_SECONDS", 30 * 60, 1)
 DEPLOYMENT_MODE = os.environ.get("DEPLOYMENT_MODE", "source").strip().lower()
 if DEPLOYMENT_MODE not in {"source", "docker"}:
@@ -587,7 +587,7 @@ def get_state() -> dict[str, Any]:
     # Pre-populate settings inputs in UI
     ui_cfg = load_ui_config()
     state["username"] = ui_cfg.get("username", "admin")
-    state["port"] = ui_cfg.get("port", 8787)
+    state["port"] = ui_cfg.get("port", 3000)
     state["secret_path"] = ui_cfg["secret_path"]
     state["password_set"] = bool(ui_cfg.get("password_hash"))
     state["proxy_port"] = ui_cfg.get("proxy_port", 7928)
@@ -3691,7 +3691,7 @@ INDEX_HTML = r"""<!doctype html>
 
         <div class="form-group" style="margin-bottom: 12px;">
           <label class="form-label" for="cred_port">网页管理端口</label>
-          <input type="number" id="cred_port" class="input-field" required min="1" max="65535" placeholder="8787">
+          <input type="number" id="cred_port" class="input-field" required min="1" max="65535" placeholder="3000">
         </div>
         
         <div class="form-group" style="margin-bottom: 20px;">
@@ -4975,7 +4975,7 @@ function openCredentialsModal() {
   if (state) {
     $("cred_username").value = state.username || "";
     $("cred_password").value = "";
-    $("cred_port").value = state.port || 8787;
+    $("cred_port").value = state.port || 3000;
     $("cred_suffix").value = state.secret_path || "";
   }
   showModal("credentials_modal", "#cred_username");
@@ -6124,7 +6124,7 @@ class Handler(BaseHTTPRequestHandler):
 
                 expected_username = ui_cfg.get("username", "")
                 password_changed = bool(new_password and not auth_store.verify_password(ui_cfg, new_password))
-                expected_port = ui_cfg.get("port", 8787)
+                expected_port = ui_cfg.get("port", 3000)
                 expected_suffix = ui_cfg["secret_path"]
 
                 if ports_conflict(new_port_int, ui_cfg.get("proxy_port", 7928)):
@@ -6187,7 +6187,7 @@ class Handler(BaseHTTPRequestHandler):
                 expected_proxy_port = ui_cfg.get("proxy_port", 7928)
                 fixed_node_id = current_fixed_node_id(ui_cfg) if routing_mode == "fixed_ip" else ""
                 
-                if ports_conflict(ui_cfg.get("port", 8787), new_proxy_port_int):
+                if ports_conflict(ui_cfg.get("port", 3000), new_proxy_port_int):
                     self.send_json({"ok": False, "error": "代理出站端口不能与网页管理端口相同"}, HTTPStatus.BAD_REQUEST)
                     return
                 if routing_mode == "fixed_ip" and not fixed_node_id:
